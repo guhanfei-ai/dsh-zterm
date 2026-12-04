@@ -80,7 +80,6 @@ guard_credentials() {
 
 verify_and_install() {
   npm --cache "$NPM_CACHE" ci --ignore-scripts
-  node "scripts/prepare-native.mjs"
   npm --cache "$NPM_CACHE" run verify
   npm --cache "$NPM_CACHE" run check:package
 }
