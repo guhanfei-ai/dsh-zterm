@@ -9,6 +9,7 @@ import { afterAll, afterEach, describe, expect, it, vi } from 'vitest'
 import { TerminalBridge, type AnyTerminalSession } from '../../src/core/terminalBridge'
 import { TerminalOutputBuffer } from '../../src/core/terminalOutputBuffer'
 import { prepareBuiltinRead } from '../../src/core/agentReadTools'
+import { ensureNativePtyReady } from '../../src/core/prepareNativePty'
 const protocolRoot = mkdtempSync(join(tmpdir(), 'dsh-zterm-protocol-'))
 afterAll(() => rmSync(protocolRoot, { recursive: true, force: true }))
 
@@ -224,6 +225,9 @@ describe('DSH 复用的终端完成协议', () => {
   ])('macOS $mode PTY 完整执行进程、系统和复杂引号文件查询', async ({ shellPath, args }) => {
     // 禁用 ZLE 的用例覆盖探测输出刚到达、编辑器尚未恢复时的规范输入状态。
     // 只使用测试自己的短命 PTY，退出时强制回收，不连接用户终端或 SSH。
+    // 真实 PTY 依赖 node-pty spawn-helper 的执行位，全新 npm ci 落盘为 0600；
+    // 运行时补权只挂在 localPtySession 首次使用链上，这里显式补权，消除时序竞态。
+    ensureNativePtyReady()
     const shell = pty.spawn(shellPath, args, {
       name: 'xterm-256color', cols: 80, rows: 24, cwd: protocolRoot,
       env: { PATH: process.env.PATH, LANG: 'en_US.UTF-8', ZDOTDIR: protocolRoot,
