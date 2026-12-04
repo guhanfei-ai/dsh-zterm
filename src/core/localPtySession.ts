@@ -1,5 +1,6 @@
 /** 移植自 zterm 0.4.1，MIT；来源见 THIRD_PARTY_NOTICES.md。 */
 import { TerminalOutputBuffer } from './terminalOutputBuffer'
+import { ensureNativePtyReady } from './prepareNativePty'
 import { EventEmitter } from 'events'
 import * as fs from 'fs'
 import type * as pty from 'node-pty'
@@ -39,6 +40,8 @@ export class LocalPtySession extends EventEmitter {
     // 复位主动断开标记：当前架构每实例只 connect 一次，但若未来复用实例重连，
     // 残留的 disconnectRequested=true 会把真正的启动失败吞成 resolve
     this.disconnectRequested = false
+    // 首次使用本地终端前补 node-pty macOS spawn-helper 执行位（运行时替代已移除的 postinstall）
+    ensureNativePtyReady()
     // CommonJS 经宿主加载后可能仅暴露 default，兼容两种模块导出形式。
     const ptyModule = await import('node-pty') as typeof pty & { default?: typeof pty }
     const nodePty = ptyModule.default ?? ptyModule

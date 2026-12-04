@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import { resolve } from 'node:path'
 
 const manifest = JSON.parse(await readFile('package.json', 'utf8'))
-const expected = ['lib/index.js', 'lib/client.js', 'cordis.patch.yml', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'README.md', 'USERGUIDE.zh-CN.md', 'scripts/prepare-native.mjs']
+const expected = ['lib/index.js', 'lib/client.js', 'cordis.patch.yml', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'README.md', 'USERGUIDE.zh-CN.md']
 const result = JSON.parse(execFileSync('npm', ['pack', '--dry-run', '--ignore-scripts', '--json'], { encoding: 'utf8', env: { ...process.env, npm_config_cache: resolve('.cache/npm') } }))[0]
 const entries = result.files.map((file) => file.path)
 for (const name of expected) assert(entries.includes(name), `missing package entry: ${name}`)

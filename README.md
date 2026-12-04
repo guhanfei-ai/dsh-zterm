@@ -43,7 +43,7 @@ dsh plugin --profile web add "link:/path/to/dsh-zterm"
 
 `cordis.patch.yml` 使用插件 ID `zterm` 和包名 `dsh-zterm`。通过现有 DSH 界面／方式加载或重载插件，然后刷新页面。以上示例仅操作 Web profile，桌面 profile 不受影响。
 
-包管理器须允许本插件的 `postinstall` 和需要的原生依赖构建脚本。`scripts/prepare-native.mjs` 仅修复本依赖目录中 macOS `node-pty` 的 `spawn-helper` 执行位；不会改系统文件。SSH 不需要本地 PTY 原生模块；开启宿主本地终端才需要可用的 `node-pty`。如果安装策略跳过了本插件脚本，应在本插件目录中执行该脚本后再验收本地 PTY。
+安装 `dsh-zterm` 本身不执行任何安装期代码（自 0.3.1 起不再携带 `postinstall`）。`node-pty`、`ssh2` 等原生依赖自身的构建脚本仍由包管理器按其策略批准。macOS `node-pty` 的 `spawn-helper` 缺执行位时，插件会在首次使用本地终端前自动补齐该依赖目录内的执行位，不改系统文件。SSH 不需要本地 PTY 原生模块；开启宿主本地终端才需要可用的 `node-pty`。
 
 日常检查与构建不执行 Git 写操作，也不启动或重启服务。维护者的发布入口见下方「发布」。
 

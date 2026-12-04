@@ -1,5 +1,9 @@
 # 更新日志
 
+## 0.3.1
+
+- 移除安装期代码执行（回应社区目录 awesome-dsh-plugin 的能力红线「runs code at install time (postinstall)」，pnpm 10 默认拦截安装期脚本）：删除 `postinstall` 与 `scripts/prepare-native.mjs`，发布包不再携带任何安装期脚本。macOS `node-pty` `spawn-helper` 的执行位修复改在插件首次使用本地终端前于运行时自动完成（新增 `src/core/prepareNativePty.ts`，逻辑与原脚本一致：同样两个候选路径、符号链接与越界路径防护；修复失败仅输出 `[dsh-zterm]` 前缀警告，不影响插件其余功能）。`node-pty`、`ssh2` 等依赖自身的构建脚本仍由包管理器按其策略批准，与安装本包无关。
+
 ## 0.2.3
 
 - 修复独立壳模式下面板空白（[guhanfei-ai/dsh-zterm#4](https://github.com/guhanfei-ai/dsh-zterm/issues/4)，对齐 [guhanfei-ai/dsh-mindmap#5](https://github.com/guhanfei-ai/dsh-mindmap/issues/5) 的 0.18.8 方案）：standalone 面板宿主层改为经 `react-dom` `createPortal` 挂到 `document.body`，逃出宿主壳 0.2.2-rc 线会话头部祖先链的 `overflow: clip` 裁剪；`document` 不可用（SSR/测试）时退回原位渲染。`zt-standalone-error` 提示条保持头部槽位原位；class、内联宽度、拖宽、`--dsh-zterm-width` 变量、`dsh:panel-layout` 事件与互斥监听（共享契约 v1）、Better Sidebar Tab 模式均不变；关闭即卸载，portal 随卸载移除，不残留 `document.body` 子节点。
