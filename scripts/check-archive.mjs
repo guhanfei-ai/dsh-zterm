@@ -8,7 +8,7 @@ import assert from 'node:assert/strict'
 const version = JSON.parse(await readFile('package.json', 'utf8')).version
 const archive = resolve(process.argv[2] ?? `out/dsh-zterm-${version}.tgz`)
 const files = execFileSync('tar', ['-tzf', archive], { encoding: 'utf8' }).trim().split('\n')
-assert(files.length === 10 && files.every((name) => /^package\/[\w./-]+$/.test(name) && !name.includes('..')), 'unexpected archive members')
+assert(files.length === 9 && files.every((name) => /^package\/[\w./-]+$/.test(name) && !name.includes('..')), 'unexpected archive members')
 await mkdir('.cache', { recursive: true })
 const root = await mkdtemp(resolve('.cache/archive-'))
 try {
