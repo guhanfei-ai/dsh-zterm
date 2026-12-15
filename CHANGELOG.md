@@ -1,5 +1,8 @@
 # 更新日志
 
+## 未发布
+- `@deepseek-ai/dsh-tools` peer 范围改为 `>=0.2.0-rc.1 <0.4.0-0`，放行 DSH 0.3.x，0.2.x 老宿主照旧可用。宿主入口在 0.2.0-rc.1、0.2.2-rc.5、0.3.0-rc.2 上均能加载并注册同样 14 个工具。功能代码没有变化。
+
 ## 0.3.1
 
 - 移除安装期代码执行（回应社区目录 awesome-dsh-plugin 的能力红线「runs code at install time (postinstall)」，pnpm 10 默认拦截安装期脚本）：删除 `postinstall` 与 `scripts/prepare-native.mjs`，发布包不再携带任何安装期脚本。macOS `node-pty` `spawn-helper` 的执行位修复改在插件首次使用本地终端前于运行时自动完成（新增 `src/core/prepareNativePty.ts`，逻辑与原脚本一致：同样两个候选路径、符号链接与越界路径防护；修复失败仅输出 `[dsh-zterm]` 前缀警告，不影响插件其余功能）。`node-pty`、`ssh2` 等依赖自身的构建脚本仍由包管理器按其策略批准，与安装本包无关。
