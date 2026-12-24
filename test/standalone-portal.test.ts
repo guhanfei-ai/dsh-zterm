@@ -162,3 +162,16 @@ describe('issue #4：standalone 面板 portal 到 document.body', () => {
     expect(opened.props.children[2]).toBeFalsy() // message 为空：提示条不渲染
   })
 })
+
+// Windows 桌面版回归（对齐 guhanfei-ai/dsh-mindmap#8）：宿主用 titleBarOverlay 把系统窗口按钮叠在页面右上角，
+// 独立面板顶边必须让出宿主发布的 --dsh-frame-chrome-top；网页、macOS 与全屏下该变量为 0 或未定义，回退 0px。
+describe('standalone 面板避让 Windows 桌面标题栏', () => {
+  it('.zt-standalone 顶边使用宿主安全内边距并回退 0px', async () => {
+    const { readFileSync } = await import('node:fs')
+    const css = readFileSync(new URL('../src/client/style.css', import.meta.url), 'utf8')
+    const rule = css.match(/\.zt-standalone\{([^}]*)\}/)?.[1] ?? ''
+    expect(rule).toContain('position:fixed')
+    expect(rule).toContain('top:var(--dsh-frame-chrome-top,0px)')
+    expect(rule).not.toMatch(/(^|;)top:0(;|$)/)
+  })
+})
